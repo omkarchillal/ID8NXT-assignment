@@ -50,44 +50,46 @@ function serveStatic(reqPath, res) {
   });
 }
 
+function handleRequest(req, res) {
+  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+
+  if (req.method === 'GET' && parsedUrl.pathname === '/api/health') {
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (req.method === 'GET' && parsedUrl.pathname === '/api/usage') {
+    const filters = {
+      service: parsedUrl.searchParams.get('service') || '',
+      start: parsedUrl.searchParams.get('start') || '',
+      end: parsedUrl.searchParams.get('end') || '',
+      q: parsedUrl.searchParams.get('q') || '',
+    };
+
+    const filtered = filterRecords(ALL_RECORDS, filters);
+    const { summary, services, daily, alerts } = summarizeUsage(filtered);
+
+    return sendJson(res, 200, {
+      meta: META,
+      filters,
+      summary,
+      alerts,
+      services,
+      daily,
+      records: filtered,
+      dataQuality: DATA_QUALITY,
+    });
+  }
+
+  if (req.method === 'GET') {
+    return serveStatic(parsedUrl.pathname, res);
+  }
+
+  res.writeHead(405);
+  res.end('Method Not Allowed');
+}
+
 function createServer() {
-  return http.createServer((req, res) => {
-    const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-
-    if (req.method === 'GET' && parsedUrl.pathname === '/api/health') {
-      return sendJson(res, 200, { ok: true });
-    }
-
-    if (req.method === 'GET' && parsedUrl.pathname === '/api/usage') {
-      const filters = {
-        service: parsedUrl.searchParams.get('service') || '',
-        start: parsedUrl.searchParams.get('start') || '',
-        end: parsedUrl.searchParams.get('end') || '',
-        q: parsedUrl.searchParams.get('q') || '',
-      };
-
-      const filtered = filterRecords(ALL_RECORDS, filters);
-      const { summary, services, daily, alerts } = summarizeUsage(filtered);
-
-      return sendJson(res, 200, {
-        meta: META,
-        filters,
-        summary,
-        alerts,
-        services,
-        daily,
-        records: filtered,
-        dataQuality: DATA_QUALITY,
-      });
-    }
-
-    if (req.method === 'GET') {
-      return serveStatic(parsedUrl.pathname, res);
-    }
-
-    res.writeHead(405);
-    res.end('Method Not Allowed');
-  });
+  return http.createServer(handleRequest);
 }
 
 if (require.main === module) {
@@ -97,4 +99,5 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer };
+handleRequest.createServer = createServer;
+module.exports = handleRequest;

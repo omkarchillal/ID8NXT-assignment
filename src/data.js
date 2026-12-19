@@ -6,9 +6,10 @@ const path = require('path');
  * @param {string} [filePath]
  * @returns {Array<object>}
  */
-function loadRawRecords(filePath = path.join(__dirname, '..', 'service-usage.json')) {
-  const raw = fs.readFileSync(filePath, 'utf8');
-  const parsed = JSON.parse(raw);
+function loadRawRecords(filePath) {
+  const parsed = filePath
+    ? JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    : require('../service-usage.json');
   if (!Array.isArray(parsed)) {
     throw new Error('Expected service-usage.json to contain a JSON array');
   }

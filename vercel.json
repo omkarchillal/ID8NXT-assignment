@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "server.js": {
+      "includeFiles": "{service-usage.json,public/**}"
+    },
+    "api/*.js": {
+      "includeFiles": "service-usage.json"
+    }
+  }
+}
