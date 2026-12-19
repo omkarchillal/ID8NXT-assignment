@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Morning Ops — Service Usage Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="eyebrow">MORNING OPS BRIEFING</div>
+        <h1>Service Usage &amp; Health</h1>
+      </div>
+      <div class="header-actions">
+        <span id="date-window-badge" class="pill pill-muted">Loading...</span>
+        <button id="quality-toggle" class="pill pill-info" type="button" aria-expanded="false">
+          Data quality: checking...
+        </button>
+      </div>
+    </header>
+
+    <section id="quality-panel" class="quality-panel hidden" aria-label="Data quality notes">
+      <div class="quality-header">
+        <strong>Data Cleaning &amp; Rough Edges Handled</strong>
+        <button id="quality-close" class="btn-ghost" type="button">Close</button>
+      </div>
+      <ul id="quality-list" class="quality-list"></ul>
+    </section>
+
+    <section id="alerts-section" class="alerts-section hidden" aria-live="polite"></section>
+
+    <section class="filters-card">
+      <div class="filter-group">
+        <label for="service-filter">Service</label>
+        <select id="service-filter">
+          <option value="">All services (8)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="start-date">From</label>
+        <input id="start-date" type="date" />
+      </div>
+
+      <div class="filter-group">
+        <label for="end-date">To</label>
+        <input id="end-date" type="date" />
+      </div>
+
+      <div class="filter-group filter-search">
+        <label for="search-input">Search</label>
+        <input id="search-input" type="search" placeholder="Service, region, or YYYY-MM-DD..." />
+      </div>
+
+      <div class="filter-presets">
+        <button class="preset-btn" data-days="7" type="button">7d</button>
+        <button class="preset-btn" data-days="14" type="button">14d</button>
+        <button class="preset-btn active" data-days="30" type="button">30d</button>
+        <button id="reset-filters" class="btn-ghost" type="button">Reset</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Key metrics">
+      <article class="kpi-card">
+        <div class="kpi-label">Overall Error Rate</div>
+        <div id="kpi-error-rate" class="kpi-value">—</div>
+        <div id="kpi-error-sub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">Avg P95 Latency</div>
+        <div id="kpi-p95" class="kpi-value">—</div>
+        <div id="kpi-p95-sub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">Total Spend (USD)</div>
+        <div id="kpi-cost" class="kpi-value">—</div>
+        <div id="kpi-cost-sub" class="kpi-sub">—</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Daily Trend</h2>
+          <p id="chart-subtitle" class="panel-sub">Hover points to inspect daily values</p>
+        </div>
+        <div class="metric-tabs" role="tablist">
+          <button class="metric-tab active" data-metric="errorRatePct" type="button">Error Rate %</button>
+          <button class="metric-tab" data-metric="avgP95Ms" type="button">P95 Latency (ms)</button>
+          <button class="metric-tab" data-metric="costUsd" type="button">Spend ($)</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="trend-chart" viewBox="0 0 820 220" preserveAspectRatio="none" role="img" aria-label="Daily metric trend chart"></svg>
+        <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Service Breakdown</h2>
+          <p class="panel-sub">Sorted by attention needed. Click a service row to filter.</p>
+        </div>
+        <span id="service-count-badge" class="pill pill-muted">0 services</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Region</th>
+              <th>Status</th>
+              <th class="num">Requests</th>
+              <th class="num">Errors</th>
+              <th class="num">Error Rate</th>
+              <th class="num">Avg P95</th>
+              <th class="num">Spend</th>
+            </tr>
+          </thead>
+          <tbody id="services-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Daily Usage Records</h2>
+          <p class="panel-sub">Cleaned daily entries matching current filters</p>
+        </div>
+        <button id="toggle-records" class="btn-ghost" type="button">Show records</button>
+      </div>
+      <div id="records-wrap" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Service</th>
+              <th>Region</th>
+              <th class="num">Requests</th>
+              <th class="num">Errors</th>
+              <th class="num">Error Rate</th>
+              <th class="num">P95 (ms)</th>
+              <th class="num">Cost (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
